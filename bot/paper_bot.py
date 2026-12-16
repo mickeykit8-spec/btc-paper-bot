@@ -21,11 +21,13 @@ KLINE_HOSTS = [
     "https://data-api.binance.vision",
     "https://api.binance.com",
     "https://api1.binance.com",
+    "https://api.binance.us",   # works from US servers (GitHub Actions) if the others geo-block
 ]
 FX_URL = "https://open.er-api.com/v6/latest/USD"
 
 MAX_EQUITY_POINTS = 2000
 MAX_ERRORS = 20
+FETCH_LOG = []
 
 
 # ---------------------------------------------------------------- data
@@ -41,14 +43,17 @@ def fetch_klines(symbol, interval, limit=None, start_ms=None):
     params = {"symbol": symbol, "interval": interval, "limit": limit or 500}
     if start_ms:
         params["startTime"] = int(start_ms)
-    last_err = None
+    errs = []
     for host in KLINE_HOSTS:
         try:
             raw = http_get_json(f"{host}/api/v3/klines", params)
-            return [(int(k[0]), int(k[6]), float(k[4])) for k in raw]
+            if raw:
+                FETCH_LOG.append(f"{interval} ok from {host}")
+                return [(int(k[0]), int(k[6]), float(k[4])) for k in raw]
+            errs.append(f"{host}: empty")
         except Exception as e:  # try next host
-            last_err = e
-    raise RuntimeError(f"all price hosts failed: {last_err}")
+            errs.append(f"{host}: {str(e)[:120]}")
+    raise RuntimeError("all price hosts failed | " + " | ".join(errs))
 
 
 def fetch_thb_rate(fallback):
@@ -307,11 +312,19 @@ def main():
     except Exception as e:
         print(f"Data fetch failed, state unchanged: {e}", file=sys.stderr)
         if st:
-            st["errors"] = (st.get("errors", []) + [{"t": iso(now_ms), "error": str(e)[:300]}])[-MAX_ERRORS:]
+            st["errors"] = (st.get("errors", []) + [{"t": iso(now_ms), "error": str(e)[:600]}])[-MAX_ERRORS:]
             save_state(st)
+        else:
+            os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
+            with open(os.path.join(ROOT, "data", "startup_error.json"), "w") as f:
+                json.dump({"t": iso(now_ms), "error": str(e)}, f, indent=1)
         return 0  # don't fail the workflow; next run retries
 
     st = step(st, cfg, now_ms, minutes, hours, thb)
+    st["data_source"] = FETCH_LOG[-1] if FETCH_LOG else ""
+    err_file = os.path.join(ROOT, "data", "startup_error.json")
+    if os.path.exists(err_file):
+        os.remove(err_file)
     save_state(st)
     last = st["equity"][-1]
     print(f"run {st['runs']} | BTC {last['price']:,} | " +
