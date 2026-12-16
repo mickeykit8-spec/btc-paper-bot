@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTC Paper Bot · 3 strategies, virtual money</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d3a32">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BTC Bot">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+  :root{
+    --bg:#f4f3ee; --ink:#14201b; --muted:#5d6b64; --line:#e2e4dc;
+    --hero:#1d3a32; --hero2:#24463d; --lime:#d8f5a2; --pos:#2f7a4f; --neg:#b4452f;
+    --trend:#2f7a4f; --grid:#c08a1e; --dca:#3d6fb6; --hold:#8a8f8c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  .num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  .hero{background:linear-gradient(135deg,var(--hero),var(--hero2));color:#fff;border-radius:22px;padding:30px 34px}
+  .eyebrow{color:var(--lime);letter-spacing:.18em;font-size:12px;font-weight:700;text-transform:uppercase}
+  .hero h1{margin:8px 0 6px;font-size:30px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .pill{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.1)}
+  .pill.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#8be28b;margin-right:7px;vertical-align:1px}
+  .pill.done{background:rgba(216,245,162,.18);color:var(--lime)}
+  .pill.stale{background:rgba(255,170,120,.2);color:#ffc9a8}
+  .meta{color:#cfd9d3;font-size:14px;line-height:1.7}
+  .hero-row{display:flex;gap:40px;flex-wrap:wrap;margin-top:18px}
+  .hero-row .k{font-size:13px;color:#b8c7bf}
+  .hero-row .v{font-size:26px;font-weight:700;margin-top:2px}
+  .progress{height:6px;background:rgba(255,255,255,.12);border-radius:9px;margin-top:20px;overflow:hidden}
+  .progress>div{height:100%;background:var(--lime)}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+  @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.cards{grid-template-columns:1fr}.hero{padding:24px}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;border-top:5px solid var(--c)}
+  .card h3{margin:0;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+  .tag{font-size:11px;letter-spacing:.08em;background:var(--ink);color:#fff;padding:3px 8px;border-radius:6px;font-weight:700}
+  .tag.bench{background:#e9ebe6;color:var(--muted)}
+  .desc{font-size:12.5px;color:var(--muted);margin:6px 0 12px;min-height:34px}
+  .eq{font-size:26px;font-weight:700}
+  .pnl{font-size:15px;font-weight:700;margin-top:2px}
+  .pos{color:var(--pos)} .neg{color:var(--neg)}
+  .rows{margin-top:12px;font-size:13.5px}
+  .rows div{display:flex;justify-content:space-between;padding:5px 0;border-top:1px dashed var(--line)}
+  .rows span:first-child{color:var(--muted)}
+  .win{margin-top:10px;font-size:12px;font-weight:700;color:var(--pos)}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:22px}
+  .panel h2{margin:0 0 14px;font-size:18px}
+  .chart-box{position:relative;height:340px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+  td{padding:8px 6px;border-bottom:1px solid #f0f1ec}
+  .side{font-weight:700;font-size:12px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  .scroll{max-height:420px;overflow:auto}
+  .empty{color:var(--muted);padding:20px 0;text-align:center}
+  .foot{color:var(--muted);font-size:12.5px;margin-top:22px;line-height:1.7}
+  .err{background:#fff4ef;border:1px solid #f3d3c5;color:#8a3a22;border-radius:12px;padding:12px 14px;font-size:13px;margin-top:16px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Paper trading · virtual money · live Binance prices</div>
+    <h1>BTC Strategy Test <span id="status" class="pill">Loading…</span> <span id="regime" class="pill"></span></h1>
+    <div class="meta" id="meta">—</div>
+    <div class="hero-row">
+      <div><div class="k">BTC price (USDT)</div><div class="v num" id="price">—</div></div>
+      <div><div class="k">Change since start</div><div class="v num" id="pchg">—</div></div>
+      <div><div class="k">Best strategy so far</div><div class="v" id="best">—</div></div>
+    </div>
+    <div class="progress"><div id="prog" style="width:0%"></div></div>
+    <div class="meta" id="progtxt" style="margin-top:8px;font-size:13px"></div>
+  </section>
+
+  <div class="err" id="err"></div>
+
+  <div class="cards" id="cards"></div>
+
+  <section class="panel">
+    <h2>Pot value over time (THB)</h2>
+    <div class="chart-box"><canvas id="chart"></canvas></div>
+  </section>
+
+  <section class="panel">
+    <h2>Trade log <span class="num" id="tcount" style="color:var(--muted);font-size:14px"></span></h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Time (TH)</th><th>Strategy</th><th>Side</th><th>Price</th><th>Amount (THB)</th><th>Fee (THB)</th><th>Why</th></tr></thead>
+      <tbody id="trades"></tbody>
+    </table></div>
+  </section>
+
+  <p class="foot">
+    Virtual money only. No exchange account or real orders are involved. Fills use the Binance BTC/USDT price plus
+    0.05% slippage and a 0.1% fee per order. Values in THB use the USDT→THB rate fixed at the start.
+    The bot runs every ~15 minutes on GitHub Actions; this page refreshes every minute.
+    Past results, especially over one week, do not predict future results.
+  </p>
+</div>
+
+<script>
+const STRATS = {
+  trend:{name:"Trend-following", c:"var(--trend)", hex:"#2f7a4f", desc:"Holds BTC while EMA20 > EMA50 (1h). Exits on cross-down or 3% stop."},
+  grid: {name:"Grid", c:"var(--grid)", hex:"#c08a1e", desc:"Buys dips every 0.75%, sells each 0.75% higher. No new buys in a downtrend."},
+  dca:  {name:"DCA", c:"var(--dca)", hex:"#3d6fb6", desc:"Buys 1/7 of the pot every 24h and holds. Waits in cash during a downtrend."},
+  hold: {name:"Buy & hold", c:"var(--hold)", hex:"#8a8f8c", desc:"Benchmark: all-in at the start, never sells. Beat this or the bot isn't worth it.", bench:true},
+};
+const fmt = (n, d=0) => n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const thTime = iso => new Date(iso).toLocaleString("en-GB",{timeZone:"Asia/Bangkok",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+const sign = n => (n>=0?"+":"") ;
+let chart;
+
+async function load(){
+  let st;
+  try{
+    const r = await fetch("data/state.json?t="+Date.now(), {cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    st = await r.json();
+  }catch(e){
+    document.getElementById("status").textContent = "Waiting for first run";
+    document.getElementById("meta").textContent = "No data yet. Run the workflow once from the Actions tab.";
+    return;
+  }
+  render(st);
+}
+
+function render(st){
+  const fx = st.thb_per_usdt, start = st.start_thb, last = st.equity[st.equity.length-1];
+  const now = Date.now(), upd = new Date(st.updated_at).getTime();
+  const stale = !st.finished && now - upd > 45*60*1000;
+
+  const s = document.getElementById("status");
+  s.className = "pill " + (st.finished ? "done" : stale ? "stale" : "live");
+  s.textContent = st.finished ? "Test finished" : stale ? "No update for " + Math.round((now-upd)/60000) + " min" : "Running";
+
+  const rg = document.getElementById("regime");
+  rg.textContent = st.regime==="up" ? "Market: uptrend · bots may buy" : st.regime==="down" ? "Market: downtrend · bots holding cash" : "";
+  rg.style.color = st.regime==="down" ? "#ffc9a8" : "#a8e6a3";
+  document.getElementById("meta").innerHTML =
+    `Started <b>${thTime(st.started_at)}</b> · ${fmt(start)} THB virtual per strategy · ` +
+    `1 USDT = ${fmt(fx,2)} THB · last update ${thTime(st.updated_at)} · ${st.runs} runs`;
+  document.getElementById("price").textContent = fmt(last.price, 2);
+  const pc = (last.price/st.start_price - 1)*100;
+  const pe = document.getElementById("pchg");
+  pe.textContent = sign(pc) + fmt(pc,2) + "%"; pe.style.color = pc>=0 ? "#a8e6a3" : "#ffb39b";
+
+  const total = st.ends_ms - st.start_ms, done = Math.min(1, (upd - st.start_ms)/total);
+  document.getElementById("prog").style.width = (done*100)+"%";
+  const daysLeft = Math.max(0,(st.ends_ms - upd)/86400000);
+  document.getElementById("progtxt").textContent = st.finished ? "7-day test complete" : `Day ${Math.min(7,Math.floor((upd-st.start_ms)/86400000)+1)} of 7 · ${fmt(daysLeft,1)} days left`;
+
+  // cards
+  const vals = {};
+  for(const k of Object.keys(STRATS)) vals[k] = last[k]*fx;
+  const bestKey = ["trend","grid","dca"].sort((a,b)=>vals[b]-vals[a])[0];
+  const beatsHold = vals[bestKey] > vals.hold;
+  document.getElementById("best").innerHTML = STRATS[bestKey].name + (beatsHold ? "" : ` <span style="font-size:14px;color:#ffc9a8">(still behind buy &amp; hold)</span>`);
+
+  document.getElementById("cards").innerHTML = Object.entries(STRATS).map(([k,m])=>{
+    const v = vals[k], pnl = v - start, pct = pnl/start*100;
+    const d = st.strategies[k];
+    const rows = d ? `
+      <div><span>Cash</span><span class="num">${fmt(d.cash*fx)} THB</span></div>
+      <div><span>BTC held</span><span class="num">${fmt(d.btc,6)}</span></div>
+      <div><span>Trades</span><span class="num">${d.trades}</span></div>
+      <div><span>Fees paid</span><span class="num">${fmt(d.fees*fx,2)} THB</span></div>`
+      : `<div><span>BTC held</span><span class="num">${fmt(st.hold.btc,6)}</span></div>
+         <div><span>Trades</span><span class="num">1</span></div>`;
+    return `<div class="card" style="--c:${m.c}">
+      <h3>${m.name}<span class="tag ${m.bench?"bench":""}">${m.bench?"BENCHMARK":"BOT"}</span></h3>
+      <div class="desc">${m.desc}</div>
+      <div class="eq num">${fmt(v)} <span style="font-size:14px">THB</span></div>
+      <div class="pnl num ${pnl>=0?"pos":"neg"}">${sign(pnl)}${fmt(pnl)} THB · ${sign(pct)}${fmt(pct,2)}%</div>
+      <div class="rows">${rows}</div>
+      ${k===bestKey ? `<div class="win">▲ Leading bot</div>` : ""}
+    </div>`;
+  }).join("");
+
+  // chart
+  const labels = st.equity.map(p=>thTime(p.t));
+  const ds = Object.entries(STRATS).map(([k,m])=>({
+    label:m.name, data:st.equity.map(p=>+(p[k]*fx).toFixed(2)), borderColor:m.hex, backgroundColor:m.hex,
+    borderWidth:m.bench?1.5:2.2, borderDash:m.bench?[5,4]:[], pointRadius:0, tension:.15
+  }));
+  if(chart){ chart.data.labels = labels; chart.data.datasets = ds; chart.update("none"); }
+  else chart = new Chart(document.getElementById("chart"),{type:"line",data:{labels,datasets:ds},
+    options:{animation:false,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+      plugins:{legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:8}},
+        tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y)} THB`}}},
+      scales:{x:{ticks:{maxTicksLimit:8,maxRotation:0},grid:{display:false}},
+        y:{ticks:{callback:v=>fmt(v)},grid:{color:"#eef0ea"}}}}});
+
+  // trades
+  const tr = st.trades.slice().reverse();
+  document.getElementById("tcount").textContent = `· ${st.trades.length} total`;
+  document.getElementById("trades").innerHTML = tr.length ? tr.slice(0,200).map(t=>`<tr>
+    <td class="num">${thTime(t.t)}</td>
+    <td><span class="dot" style="background:${STRATS[t.strategy].hex}"></span>${STRATS[t.strategy].name}</td>
+    <td class="side ${t.side==="BUY"?"pos":"neg"}">${t.side}</td>
+    <td class="num">${fmt(t.price,2)}</td>
+    <td class="num">${fmt(t.usdt*fx)}</td>
+    <td class="num">${fmt(t.fee*fx,2)}</td>
+    <td>${t.reason}</td></tr>`).join("") : `<tr><td colspan="7" class="empty">No trades yet</td></tr>`;
+
+  const err = document.getElementById("err");
+  const recent = (st.errors||[]).filter(e => now - new Date(e.t).getTime() < 6*3600*1000);
+  if(recent.length){ err.style.display="block"; err.textContent = `${recent.length} price fetch error(s) in the last 6h. Latest: ${recent[recent.length-1].error}`; }
+  else err.style.display="none";
+}
+
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>
