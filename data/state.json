@@ -10,18 +10,18 @@
  "start_usdt": 294.4288930374574,
  "thb_per_usdt": 33.964058,
  "fx_source": "open.er-api.com",
- "last_minute_ms": 1797497279999,
- "runs": 4,
+ "last_minute_ms": 1797522059999,
+ "runs": 5,
  "strategies": {
   "trend": {
-   "cash": 294.4288930374574,
-   "btc": 0.0,
-   "fees": 0.0,
-   "trades": 0,
-   "in_position": false,
-   "entry": null,
-   "fast_ema": 44521.881598004176,
-   "slow_ema": 44746.22825626207
+   "cash": 0.0,
+   "btc": 0.006470337200571072,
+   "fees": 0.2944288930374574,
+   "trades": 1,
+   "in_position": true,
+   "entry": 45436.19,
+   "fast_ema": 45028.03869819327,
+   "slow_ema": 44928.16207359948
   },
   "grid": {
    "cash": 294.4288930374574,
@@ -102,13 +102,13 @@
    ]
   },
   "dca": {
-   "cash": 294.4288930374574,
-   "btc": 0.0,
-   "fees": 0.0,
-   "trades": 0,
-   "buys_done": 0,
-   "next_buy_ms": 1797429660993,
-   "waiting": true
+   "cash": 252.3676226035349,
+   "btc": 0.0009243338857958674,
+   "fees": 0.04206127043392248,
+   "trades": 1,
+   "buys_done": 1,
+   "next_buy_ms": 1797525671560,
+   "waiting": false
   }
  },
  "hold": {
@@ -150,12 +150,42 @@
    "trend": 294.4289,
    "grid": 294.4289,
    "dca": 294.4289
+  },
+  {
+   "t": "2026-12-17T15:41:11.560000+00:00",
+   "price": 45436.19,
+   "regime": "up",
+   "hold": 304.5068,
+   "trend": 293.9875,
+   "grid": 294.4289,
+   "dca": 294.3658
   }
  ],
- "trades": [],
+ "trades": [
+  {
+   "t": "2026-12-17T15:41:11.560000+00:00",
+   "strategy": "trend",
+   "side": "BUY",
+   "price": 45458.91,
+   "qty": 0.00647034,
+   "usdt": 294.4289,
+   "fee": 0.2944,
+   "reason": "EMA20 above EMA50"
+  },
+  {
+   "t": "2026-12-17T15:41:11.560000+00:00",
+   "strategy": "dca",
+   "side": "BUY",
+   "price": 45458.91,
+   "qty": 0.00092433,
+   "usdt": 42.0613,
+   "fee": 0.0421,
+   "reason": "DCA buy 1/7"
+  }
+ ],
  "errors": [],
- "regime": "down",
- "last_price": 45216.13,
- "updated_at": "2026-12-17T08:48:09.001000+00:00",
+ "regime": "up",
+ "last_price": 45436.19,
+ "updated_at": "2026-12-17T15:41:11.560000+00:00",
  "data_source": "1h ok from https://data-api.binance.vision"
 }
