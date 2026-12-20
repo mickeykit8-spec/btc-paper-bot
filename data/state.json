@@ -10,8 +10,8 @@
  "start_usdt": 294.4288930374574,
  "thb_per_usdt": 33.964058,
  "fx_source": "open.er-api.com",
- "last_minute_ms": 1797788879999,
- "runs": 21,
+ "last_minute_ms": 1797801359999,
+ "runs": 22,
  "strategies": {
   "trend": {
    "cash": 0.0,
@@ -20,8 +20,8 @@
    "trades": 3,
    "in_position": true,
    "entry": 45654.96,
-   "fast_ema": 46628.844512607066,
-   "slow_ema": 46457.965623640805
+   "fast_ema": 46671.33851555287,
+   "slow_ema": 46502.94221417883
   },
   "grid": {
    "cash": 294.4288930374574,
@@ -303,6 +303,15 @@
    "trend": 297.7061,
    "grid": 294.4289,
    "dca": 297.0326
+  },
+  {
+   "t": "2026-12-20T21:16:53.412000+00:00",
+   "price": 46688.36,
+   "regime": "up",
+   "hold": 312.8987,
+   "trend": 297.1093,
+   "grid": 294.4289,
+   "dca": 296.6058
   }
  ],
  "trades": [
@@ -389,7 +398,7 @@
  ],
  "errors": [],
  "regime": "up",
- "last_price": 46782.14,
- "updated_at": "2026-12-20T17:48:01.538000+00:00",
+ "last_price": 46688.36,
+ "updated_at": "2026-12-20T21:16:53.412000+00:00",
  "data_source": "1h ok from https://data-api.binance.vision"
 }
