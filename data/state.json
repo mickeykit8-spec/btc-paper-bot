@@ -10,18 +10,18 @@
  "start_usdt": 294.4288930374574,
  "thb_per_usdt": 33.964058,
  "fx_source": "open.er-api.com",
- "last_minute_ms": 1797961979999,
- "runs": 29,
+ "last_minute_ms": 1797979859999,
+ "runs": 30,
  "strategies": {
   "trend": {
-   "cash": 291.999768274575,
-   "btc": 0.0,
-   "fees": 1.1689509334148698,
-   "trades": 4,
-   "in_position": false,
-   "entry": null,
-   "fast_ema": 45321.445219243906,
-   "slow_ema": 45515.35418472591
+   "cash": 0.0,
+   "btc": 0.005998816694614951,
+   "fees": 1.4609507016894447,
+   "trades": 5,
+   "in_position": true,
+   "entry": 48603.25,
+   "fast_ema": 45722.546578430985,
+   "slow_ema": 45647.82685755253
   },
   "grid": {
    "cash": 294.4288930374574,
@@ -102,13 +102,13 @@
    ]
   },
   "dca": {
-   "cash": 84.12254086784495,
-   "btc": 0.004551097581749275,
-   "fees": 0.2103063521696124,
-   "trades": 5,
-   "buys_done": 5,
-   "next_buy_ms": 1797871271560,
-   "waiting": true
+   "cash": 42.06127043392247,
+   "btc": 0.005415200497880589,
+   "fees": 0.2523676226035349,
+   "trades": 6,
+   "buys_done": 6,
+   "next_buy_ms": 1797983491958,
+   "waiting": false
   }
  },
  "hold": {
@@ -375,6 +375,15 @@
    "trend": 291.9998,
    "grid": 294.4289,
    "dca": 289.6155
+  },
+  {
+   "t": "2026-12-22T22:51:31.958000+00:00",
+   "price": 48603.25,
+   "regime": "up",
+   "hold": 325.732,
+   "trend": 291.562,
+   "grid": 294.4289,
+   "dca": 305.2576
   }
  ],
  "trades": [
@@ -467,11 +476,31 @@
    "usdt": 292.2921,
    "fee": 0.2923,
    "reason": "EMA20 below EMA50"
+  },
+  {
+   "t": "2026-12-22T22:51:31.958000+00:00",
+   "strategy": "trend",
+   "side": "BUY",
+   "price": 48627.55,
+   "qty": 0.00599882,
+   "usdt": 291.9998,
+   "fee": 0.292,
+   "reason": "EMA20 above EMA50"
+  },
+  {
+   "t": "2026-12-22T22:51:31.958000+00:00",
+   "strategy": "dca",
+   "side": "BUY",
+   "price": 48627.55,
+   "qty": 0.0008641,
+   "usdt": 42.0613,
+   "fee": 0.0421,
+   "reason": "DCA buy 6/7"
   }
  ],
  "errors": [],
- "regime": "down",
- "last_price": 45152.4,
- "updated_at": "2026-12-22T17:53:19.392000+00:00",
+ "regime": "up",
+ "last_price": 48603.25,
+ "updated_at": "2026-12-22T22:51:31.958000+00:00",
  "data_source": "1h ok from https://data-api.binance.vision"
 }
