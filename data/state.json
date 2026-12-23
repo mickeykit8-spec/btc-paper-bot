@@ -10,8 +10,8 @@
  "start_usdt": 294.4288930374574,
  "thb_per_usdt": 33.964058,
  "fx_source": "open.er-api.com",
- "last_minute_ms": 1797979859999,
- "runs": 30,
+ "last_minute_ms": 1797995459999,
+ "runs": 31,
  "strategies": {
   "trend": {
    "cash": 0.0,
@@ -20,8 +20,8 @@
    "trades": 5,
    "in_position": true,
    "entry": 48603.25,
-   "fast_ema": 45722.546578430985,
-   "slow_ema": 45647.82685755253
+   "fast_ema": 46514.16693808111,
+   "slow_ema": 46032.67121439299
   },
   "grid": {
    "cash": 294.4288930374574,
@@ -102,12 +102,12 @@
    ]
   },
   "dca": {
-   "cash": 42.06127043392247,
-   "btc": 0.005415200497880589,
-   "fees": 0.2523676226035349,
-   "trades": 6,
-   "buys_done": 6,
-   "next_buy_ms": 1797983491958,
+   "cash": 0.0,
+   "btc": 0.006302707752683779,
+   "fees": 0.2944288930374574,
+   "trades": 7,
+   "buys_done": 7,
+   "next_buy_ms": 1798069891958,
    "waiting": false
   }
  },
@@ -384,6 +384,15 @@
    "trend": 291.562,
    "grid": 294.4289,
    "dca": 305.2576
+  },
+  {
+   "t": "2026-12-23T03:11:01.692000+00:00",
+   "price": 47321.54,
+   "regime": "up",
+   "hold": 317.1422,
+   "trend": 283.8732,
+   "grid": 294.4289,
+   "dca": 298.2538
   }
  ],
  "trades": [
@@ -496,11 +505,21 @@
    "usdt": 42.0613,
    "fee": 0.0421,
    "reason": "DCA buy 6/7"
+  },
+  {
+   "t": "2026-12-23T03:11:01.692000+00:00",
+   "strategy": "dca",
+   "side": "BUY",
+   "price": 47345.2,
+   "qty": 0.00088751,
+   "usdt": 42.0613,
+   "fee": 0.0421,
+   "reason": "DCA buy 7/7"
   }
  ],
  "errors": [],
  "regime": "up",
- "last_price": 48603.25,
- "updated_at": "2026-12-22T22:51:31.958000+00:00",
+ "last_price": 47321.54,
+ "updated_at": "2026-12-23T03:11:01.692000+00:00",
  "data_source": "1h ok from https://data-api.binance.vision"
 }
